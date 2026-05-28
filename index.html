@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jack &amp; Jelly Market Audit - Visual Report</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--bg:#f5f7fb;--card:#fff;--line:#e7eaf0;--blue:#2457d6;--green:#0f9f6e;--orange:#f79009;--red:#d92d20;--purple:#7a5af8;--teal:#0e9384;}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);}
+.wrap{max-width:1180px;margin:0 auto;padding:28px}.hero{background:linear-gradient(135deg,#172033,#2457d6);color:#fff;border-radius:22px;padding:30px;box-shadow:0 18px 45px rgba(23,32,51,.18)}
+.hero h1{margin:0 0 8px;font-size:31px;letter-spacing:-.5px}.hero p{margin:0;color:#d7e1ff;font-size:15px}.tag{display:inline-block;margin-top:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:8px 12px;border-radius:999px;font-size:13px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr);margin-top:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(16,24,40,.06)}
+.kpi .label{font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.5px}.kpi .value{font-size:34px;font-weight:800;margin:7px 0}.kpi .note{font-size:13px;color:var(--muted)}
+.section{margin-top:22px}.section h2{font-size:20px;margin:0 0 12px}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}.chart-title{font-weight:800;margin-bottom:4px}.chart-sub{font-size:13px;color:var(--muted);margin-bottom:14px}.barrow{display:grid;grid-template-columns:145px 1fr 64px;gap:12px;align-items:center;margin:11px 0;font-size:13px}.bar{height:14px;background:#eef2f7;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px}.num{text-align:right;font-weight:800}.blue{background:var(--blue)}.green{background:var(--green)}.orange{background:var(--orange)}.red{background:var(--red)}.purple{background:var(--purple)}.teal{background:var(--teal)}.gray{background:#98a2b3}
+.donut{width:170px;height:170px;border-radius:50%;margin:8px auto;background:conic-gradient(var(--green) 0 44%, var(--red) 44% 100%);position:relative}.donut:after{content:"";position:absolute;inset:38px;background:#fff;border-radius:50%}.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:2;font-weight:800}.center span{font-size:12px;color:var(--muted);font-weight:700}.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left}th{color:#475467;background:#f8fafc;font-size:12px;text-transform:uppercase}td:last-child,th:last-child{text-align:right;font-weight:800}.pill{display:inline-block;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800}.good{background:#e7f8f1;color:#087443}.bad{background:#fee4e2;color:#b42318}.warn{background:#fff3e1;color:#b54708}.neutral{background:#eef4ff;color:#244ec9}
+.callout{border-left:5px solid var(--blue);background:#fff;padding:16px;border-radius:14px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.callout b{display:block;margin-bottom:6px}.small{font-size:13px;color:var(--muted);line-height:1.55}.footer{margin:24px 0 6px;color:var(--muted);font-size:12px;text-align:center}
+
+.tree-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 8px 24px rgba(16,24,40,.06)}
+.tree-title{margin:0 0 18px;font-size:24px;color:#172033;font-weight:800;letter-spacing:-.3px}
+.tree{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.tree-node{min-width:190px;border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 10px 22px rgba(16,24,40,.13)}
+.tree-node .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;opacity:.92}
+.tree-node .value{font-size:34px;font-weight:900;line-height:1.05;margin-top:6px}
+.tree-node .note{font-size:12px;margin-top:5px;opacity:.9;font-weight:700}
+.node-blue{background:linear-gradient(135deg,#172033,#2457d6)}
+.node-green{background:linear-gradient(135deg,#087443,#12b76a)}
+.node-red{background:linear-gradient(135deg,#b42318,#f04438)}
+.node-orange{background:linear-gradient(135deg,#b54708,#f79009)}
+.node-purple{background:linear-gradient(135deg,#5925dc,#7a5af8)}
+.tree-line{width:2px;height:24px;background:#cfd6e4}
+.tree-children{display:flex;justify-content:center;gap:22px;align-items:flex-start;width:100%;position:relative}
+.tree-child{display:flex;flex-direction:column;align-items:center;position:relative}
+.tree-branch-title{font-size:12px;color:#667085;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.tree-split{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.tree-mini-group{display:flex;flex-direction:column;align-items:center}
+@media(max-width:900px){.kpis,.two,.three{grid-template-columns:1fr}.wrap{padding:14px}.barrow{grid-template-columns:115px 1fr 48px}.hero h1{font-size:24px}.tree-children{flex-direction:column;align-items:center;gap:18px}.tree-node{min-width:220px}.tree-split{flex-direction:column;align-items:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<h1>Jack &amp; Jelly Market Audit</h1>
+</div>
+<div class="section tree-card">
+<h2 class="tree-title">Audit Outlet Hierarchy</h2>
+<div class="tree">
+  <div class="tree-node node-blue"><div class="label">Total Outlets Audited</div><div class="value">64</div><div class="note">Full audit base</div></div>
+  <div class="tree-line"></div>
+  <div class="tree-children">
+    <div class="tree-child">
+      <div class="tree-node node-green"><div class="label">Open Outlets</div><div class="value">50</div><div class="note">78% of total audit base</div></div>
+      <div class="tree-line"></div>
+      <div class="tree-split">
+        <div class="tree-mini-group">
+          <div class="tree-branch-title">Product availability</div>
+          <div class="tree-node node-green"><div class="label">Jack &amp; Jelly Available</div><div class="value">22</div><div class="note">44% of open outlets</div></div>
+          <div class="tree-line"></div>
+          <div class="tree-node node-red"><div class="label">Not Available</div><div class="value">28</div><div class="note">56% of open outlets</div></div>
+        </div>
+        <div class="tree-mini-group">
+          <div class="tree-branch-title">Poster visibility</div>
+          <div class="tree-node node-purple"><div class="label">Poster Available</div><div class="value">26</div><div class="note">52% of open outlets</div></div>
+          <div class="tree-line"></div>
+          <div class="tree-node node-orange"><div class="label">Poster Not Available</div><div class="value">24</div><div class="note">48% of open outlets</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tree-child">
+      <div class="tree-node node-red"><div class="label">Closed Outlets</div><div class="value">14</div><div class="note">22% of total audit base</div></div>
+    </div>
+  </div>
+</div>
+</div>
+<div style="margin-top:42px;margin-bottom:18px;padding-bottom:10px;border-bottom:3px solid #2457d6;"><h2 style="margin:0;font-size:28px;color:#172033;font-weight:800;letter-spacing:-0.3px;">Outlet-Type Performance</h2><p style="margin:8px 0 0;color:#667085;font-size:14px;">Breakdown of execution performance across Kirana, Tea Shops, Supermarkets, Bakery, and Juice outlets.</p></div><div class="section grid two">
+<div class="card">
+<div class="chart-title">Open outlets by outlet type</div><div class="chart-sub">Kirana drives the largest audited universe</div>
+<div class="barrow"><div>Kirana</div><div class="bar"><div class="fill blue" style="width:100%"></div></div><div class="num">19</div></div>
+<div class="barrow"><div>Supermarket</div><div class="bar"><div class="fill blue" style="width:57.9%"></div></div><div class="num">11</div></div>
+<div class="barrow"><div>Tea Shop</div><div class="bar"><div class="fill blue" style="width:42.1%"></div></div><div class="num">8</div></div>
+<div class="barrow"><div>Bakery</div><div class="bar"><div class="fill blue" style="width:36.8%"></div></div><div class="num">7</div></div>
+<div class="barrow"><div>Juice/Cold Drink</div><div class="bar"><div class="fill blue" style="width:26.3%"></div></div><div class="num">5</div></div>
+</div>
+<div class="card">
+<div class="chart-title">Availability by outlet type</div><div class="chart-sub">Tea shops show strongest conversion; juice/cold drink shops show zero availability</div>
+<table><thead><tr><th>Outlet type</th><th>Open</th><th>Available</th><th>Rate</th></tr></thead><tbody>
+<tr><td>Kirana</td><td>19</td><td>8</td><td>42%</td></tr>
+<tr><td>Supermarket</td><td>11</td><td>6</td><td>55%</td></tr>
+<tr><td>Tea Shop</td><td>8</td><td>6</td><td>75%</td></tr>
+<tr><td>Bakery</td><td>7</td><td>2</td><td>29%</td></tr>
+<tr><td>Juice/Cold Drink Shop</td><td>5</td><td>0</td><td>0%</td></tr>
+</tbody></table>
+</div>
+</div>
+<div style="margin-top:42px;margin-bottom:18px;padding-bottom:10px;border-bottom:3px solid #2457d6;"><h2 style="margin:0;font-size:28px;color:#172033;font-weight:800;letter-spacing:-0.3px;">Visibility &amp; Poster Execution</h2><p style="margin:8px 0 0;color:#667085;font-size:14px;">Evaluation of poster deployment quality and placement consistency.</p></div><div class="section grid two">
+<div class="card">
+<div class="chart-title">Poster visibility</div><div class="chart-sub">Poster coverage is almost balanced, but still leaves 24 open outlets without visibility</div>
+<div class="barrow"><div>Poster available</div><div class="bar"><div class="fill green" style="width:52%"></div></div><div class="num">26</div></div>
+<div class="barrow"><div>No poster</div><div class="bar"><div class="fill red" style="width:48%"></div></div><div class="num">24</div></div>
+<div class="small">Among visible poster placements, billing-counter placement dominates; chiller-led placement is much lower.</div>
+</div>
+<div class="card">
+<div class="chart-title">Poster placement location</div><div class="chart-sub">Based on captured poster placement entries</div>
+<div class="barrow"><div>Near billing counter</div><div class="bar"><div class="fill purple" style="width:100%"></div></div><div class="num">21</div></div>
+<div class="barrow"><div>Near chiller</div><div class="bar"><div class="fill purple" style="width:23.8%"></div></div><div class="num">5</div></div>
+<div class="barrow"><div>Near product + billing</div><div class="bar"><div class="fill purple" style="width:4.8%"></div></div><div class="num">1</div></div>
+</div>
+</div>
+<div class="section grid two">
+<div class="card">
+<div class="chart-title">Poster availability by outlet type</div><div class="chart-sub">Count view on 50 open outlets. Juice/cold drink shops have full poster coverage; bakery has the weakest poster coverage.</div>
+<div class="barrow"><div>Juice/Cold Drink</div><div class="bar"><div class="fill green" style="width:100%"></div></div><div class="num">5 / 5</div></div>
+<div class="barrow"><div>Tea Shop</div><div class="bar"><div class="fill green" style="width:75%"></div></div><div class="num">6 / 8</div></div>
+<div class="barrow"><div>Kirana</div><div class="bar"><div class="fill green" style="width:47.4%"></div></div><div class="num">9 / 19</div></div>
+<div class="barrow"><div>Supermarket</div><div class="bar"><div class="fill green" style="width:45.5%"></div></div><div class="num">5 / 11</div></div>
+<div class="barrow"><div>Bakery</div><div class="bar"><div class="fill green" style="width:14.3%"></div></div><div class="num">1 / 7</div></div>
+<div class="small"><b>Total poster coverage: 26 / 50 open outlets.</b> Biggest numeric poster gap is in Kirana: 10 outlets without poster.</div>
+</div>
+<div class="card">
+<div class="chart-title">Poster gap by outlet type</div><div class="chart-sub">Outlets without Jack &amp; Jelly poster. Lower is better.</div>
+<div class="barrow"><div>Kirana</div><div class="bar"><div class="fill red" style="width:100%"></div></div><div class="num">10</div></div>
+<div class="barrow"><div>Bakery</div><div class="bar"><div class="fill red" style="width:60%"></div></div><div class="num">6</div></div>
+<div class="barrow"><div>Supermarket</div><div class="bar"><div class="fill red" style="width:60%"></div></div><div class="num">6</div></div>
+<div class="barrow"><div>Tea Shop</div><div class="bar"><div class="fill red" style="width:20%"></div></div><div class="num">2</div></div>
+<div class="barrow"><div>Juice/Cold Drink</div><div class="bar"><div class="fill red" style="width:0%"></div></div><div class="num">0</div></div>
+<div class="small">Kirana needs priority because it is the largest outlet base and contributes the largest absolute poster gap.</div>
+</div>
+</div>
+<div style="margin-top:42px;margin-bottom:18px;padding-bottom:10px;border-bottom:3px solid #2457d6;"><h2 style="margin:0;font-size:28px;color:#172033;font-weight:800;letter-spacing:-0.3px;">Variant Stock Analysis</h2><p style="margin:8px 0 0;color:#667085;font-size:14px;">Stock depth and variant-wise execution across available outlets.</p></div><div class="section grid two">
+<div class="card">
+<div class="chart-title">Jack &amp; Jelly variant stock</div><div class="chart-sub">Total stock counted across 22 available outlets</div>
+<div class="barrow"><div>Grape</div><div class="bar"><div class="fill teal" style="width:100%"></div></div><div class="num">113</div></div>
+<div class="barrow"><div>Strawberry</div><div class="bar"><div class="fill teal" style="width:82.3%"></div></div><div class="num">93</div></div>
+<div class="barrow"><div>Litchi</div><div class="bar"><div class="fill teal" style="width:61.1%"></div></div><div class="num">69</div></div>
+<div class="small"><b>Total Jack &amp; Jelly visible stock: 275 units.</b> Grape contributes 41%, Strawberry 34%, and Litchi 25%.</div>
+</div>
+<div class="card">
+<div class="chart-title">Stock by outlet type</div><div class="chart-sub">Kirana contributes the highest Jack &amp; Jelly stock volume</div>
+<table><thead><tr><th>Outlet type</th><th>Grape</th><th>Litchi</th><th>Strawberry</th><th>Total</th></tr></thead><tbody>
+<tr><td>Kirana</td><td>47</td><td>29</td><td>48</td><td>124</td></tr>
+<tr><td>Tea Shop</td><td>35</td><td>24</td><td>21</td><td>80</td></tr>
+<tr><td>Supermarket</td><td>23</td><td>11</td><td>19</td><td>53</td></tr>
+<tr><td>Bakery</td><td>8</td><td>5</td><td>5</td><td>18</td></tr>
+</tbody></table>
+</div>
+</div>
+<div style="margin-top:42px;margin-bottom:18px;padding-bottom:10px;border-bottom:3px solid #2457d6;"><h2 style="margin:0;font-size:28px;color:#172033;font-weight:800;letter-spacing:-0.3px;">Product Placement &amp; Competition</h2><p style="margin:8px 0 0;color:#667085;font-size:14px;">Analysis of chiller placement execution and competitor presence.</p></div><div class="section grid two">
+<div class="card">
+<div class="chart-title">Jack &amp; Jelly product placement</div><div class="chart-sub">Based on 22 outlets where Jack &amp; Jelly was available</div>
+<div class="barrow"><div>Inside chiller only</div><div class="bar"><div class="fill green" style="width:100%"></div></div><div class="num">19</div></div>
+<div class="barrow"><div>Outside only</div><div class="bar"><div class="fill orange" style="width:10.5%"></div></div><div class="num">2</div></div>
+<div class="barrow"><div>Inside + outside</div><div class="bar"><div class="fill orange" style="width:5.3%"></div></div><div class="num">1</div></div>
+<div class="small">Execution is highly chiller-led. Outside placement is limited and should not be overstated.</div>
+</div>
+<div class="card">
+<div class="chart-title">Competitor presence: Mogu Mogu</div><div class="chart-sub">Competitor was found only in 5 open outlets</div>
+<div class="barrow"><div>Mogu Mogu present</div><div class="bar"><div class="fill red" style="width:10%"></div></div><div class="num">5</div></div>
+<div class="barrow"><div>No Mogu Mogu</div><div class="bar"><div class="fill green" style="width:90%"></div></div><div class="num">45</div></div>
+<div class="small">Competitor presence is concentrated in supermarkets and one kirana outlet. It is not a broad-market threat in this sample.</div>
+</div>
+</div>
+<div class="section grid two">
+<div class="card">
+<div class="chart-title">Mogu Mogu outlet type split</div><div class="chart-sub">5 outlets with competitor presence</div>
+<div class="barrow"><div>Supermarket</div><div class="bar"><div class="fill red" style="width:100%"></div></div><div class="num">4</div></div>
+<div class="barrow"><div>Kirana</div><div class="bar"><div class="fill red" style="width:25%"></div></div><div class="num">1</div></div>
+</div>
+<div class="card">
+<div class="chart-title">Offtake program interest</div><div class="chart-sub">Captured interest among open outlets</div>
+<div class="barrow"><div>Interested</div><div class="bar"><div class="fill green" style="width:36%"></div></div><div class="num">18</div></div>
+<div class="barrow"><div>Not captured / blank</div><div class="bar"><div class="fill orange" style="width:64%"></div></div><div class="num">32</div></div>
+<div class="small">The 18 interested outlets are a practical immediate conversion pool. But 32 blanks mean follow-up discipline is weak.</div>
+</div>
+</div>
+<div class="section grid three">
+<div class="callout"><b>1. Availability is the main gap</b><div class="small">Jack &amp; Jelly is available in only 22 of 50 open outlets. That means 28 open outlets are immediate distribution gaps.</div></div>
+<div class="callout"><b>2. Kirana matters most by scale</b><div class="small">Kirana has the highest open outlet base: 19 outlets. It also holds the highest stock volume: 124 units.</div></div>
+<div class="callout"><b>3. Juice/cold drink outlets are missed</b><div class="small">5 juice/cold drink outlets were audited and none had Jack &amp; Jelly. For a beverage-style product, this is a clear channel execution miss.</div></div>
+</div>
+<div class="section card">
+<div class="chart-title">Reasons for Jack &amp; Jelly not available</div><div class="chart-sub">Based on 27 captured reasons from non-available outlets; 1 non-available outlet has no usable reason text</div>
+<div class="grid two" style="margin-top:14px">
+<div>
+<div class="barrow"><div>Order taken, product not received</div><div class="bar"><div class="fill red" style="width:100%"></div></div><div class="num">9</div></div>
+<div class="barrow"><div>Sold out / stock completed</div><div class="bar"><div class="fill orange" style="width:77.8%"></div></div><div class="num">7</div></div>
+<div class="barrow"><div>Product not placed</div><div class="bar"><div class="fill orange" style="width:33.3%"></div></div><div class="num">3</div></div>
+<div class="barrow"><div>Generic not available</div><div class="bar"><div class="fill orange" style="width:33.3%"></div></div><div class="num">3</div></div>
+<div class="barrow"><div>No order / salesman issue</div><div class="bar"><div class="fill red" style="width:22.2%"></div></div><div class="num">2</div></div>
+<div class="barrow"><div>Only juice / milkshake available</div><div class="bar"><div class="fill orange" style="width:22.2%"></div></div><div class="num">2</div></div>
+<div class="barrow"><div>Refused to answer</div><div class="bar"><div class="fill gray" style="width:11.1%"></div></div><div class="num">1</div></div>
+</div>
+<div>
+<table><thead><tr><th>Reason bucket</th><th>Count</th><th>Share of captured reasons</th><th>Execution reading</th></tr></thead><tbody>
+<tr><td>Order taken, product not received</td><td>9</td><td>33.3%</td><td>Primary issue is supply follow-through after order capture.</td></tr>
+<tr><td>Sold out / stock completed</td><td>7</td><td>25.9%</td><td>Product moved, but replenishment failed.</td></tr>
+<tr><td>Product not placed</td><td>3</td><td>11.1%</td><td>Listing/placement discipline gap.</td></tr>
+<tr><td>Generic not available</td><td>3</td><td>11.1%</td><td>Unclear reason; needs sharper field coding.</td></tr>
+<tr><td>No order / salesman issue</td><td>2</td><td>7.4%</td><td>Salesman visit/order capture failure.</td></tr>
+<tr><td>Only juice / milkshake available</td><td>2</td><td>7.4%</td><td>Outlet carries adjacent cold products but not Jack &amp; Jelly.</td></tr>
+<tr><td>Refused to answer</td><td>1</td><td>3.7%</td><td>Not interpretable.</td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="small" style="margin-top:12px"></div>
+
+<div class="section grid three" style="margin-top:18px">
+<div class="callout"><b>Reason insight 1</b><div class="small">9 outlets said order was taken but product was not received. This is the single biggest availability reason.</div></div>
+<div class="callout"><b>Reason insight 2</b><div class="small">7 outlets had sold out / stock completed situations. These outlets should be treated as replenishment priorities, not cold prospects.</div></div>
+<div class="callout"><b>Reason insight 3</b><div class="small">Only 2 outlets show salesman/order issue and 1 refused response. Field refusal is not the core problem in this data.</div></div>
+</div>
+</div>
+
+<div class="section card">
+<div class="chart-title">Offtake Analysis: 21 May Placement vs 25 May Audit</div>
+<div class="chart-sub">Outlet-level movement analysis showing stock depletion and consumer pickup within four days of placement.</div>
+<div class="grid two" style="margin-top:14px">
+<div>
+<table><thead><tr><th>Variant</th><th>Placed</th><th>Available</th><th>Offtake</th><th>Offtake %</th></tr></thead><tbody>
+<tr><td>Litchi</td><td>158</td><td>60</td><td>98</td><td>62.0%</td></tr>
+<tr><td>Strawberry</td><td>152</td><td>76</td><td>76</td><td>50.0%</td></tr>
+<tr><td>Grape</td><td>148</td><td>89</td><td>59</td><td>39.9%</td></tr>
+</tbody></table>
+</div>
+<div>
+<table><thead><tr><th>Top offtake shops</th><th>Placed</th><th>Available</th><th>Offtake</th><th>Offtake %</th></tr></thead><tbody>
+<tr><td>Thanjai provision store</td><td>30</td><td>4</td><td>26</td><td>86.7%</td></tr>
+<tr><td>SYED STORE</td><td>20</td><td>3</td><td>17</td><td>85.0%</td></tr>
+<tr><td>POORNA SWEETS AND BOLI STALL</td><td>30</td><td>9</td><td>21</td><td>70.0%</td></tr>
+<tr><td>Sri andal cafe</td><td>30</td><td>10</td><td>20</td><td>66.7%</td></tr>
+<tr><td>Motherland Cool Bar</td><td>30</td><td>11</td><td>19</td><td>63.3%</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+
+
+
+<div class="footer" style="margin-top:50px;padding-top:20px;border-top:1px solid #d0d5dd;text-align:center;font-size:12px;color:#667085;"></div>
+</div>
+<style>
+  .evidence-section { margin-top: 42px; padding: 30px; border-radius: 26px; background: #f7f9fc; border: 1px solid #e4e8f0; }
+  .evidence-section h2 { margin: 0 0 8px; font-size: 30px; color: #111827; }
+  .evidence-section .sub { color:#5b6472; margin-bottom:22px; }
+  .evidence-kpis { display:grid; grid-template-columns: repeat(4, minmax(140px,1fr)); gap:14px; margin: 20px 0 26px; }
+  .evidence-kpi { background:#fff; border:1px solid #e6eaf0; border-radius:18px; padding:16px; box-shadow:0 8px 20px rgba(15,23,42,.04); }
+  .evidence-kpi .num { font-size:28px; font-weight:800; color:#0f172a; }
+  .evidence-kpi .lbl { font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:.06em; margin-top:4px; }
+  .evidence-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap:18px; }
+  .evidence-card { background:#fff; border:1px solid #e6eaf0; border-radius:22px; padding:16px; box-shadow:0 10px 26px rgba(15,23,42,.07); }
+  .card-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:10px; }
+  .rowid { font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .evidence-card h3 { margin:3px 0 0; font-size:18px; color:#111827; }
+  .badges { display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+  .badge { font-size:12px; border-radius:999px; padding:5px 9px; font-weight:800; }
+  .badge.good { background:#eaf7ef; color:#166534; }
+  .badge.bad { background:#fff1f2; color:#9f1239; }
+  .variant-line { min-height:38px; color:#334155; font-size:13px; margin-bottom:12px; }
+  .image-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .imgbox { position:relative; height:210px; border-radius:16px; overflow:hidden; background:#eef2f7; display:flex; align-items:center; justify-content:center; border:1px solid #e2e8f0; text-decoration:none; color:#64748b; text-align:center; }
+  .imgbox img { width:100%; height:100%; object-fit:cover; display:block; }
+  .imgbox span { position:absolute; left:8px; bottom:8px; background:rgba(15,23,42,.78); color:#fff; padding:5px 8px; border-radius:9px; font-size:11px; font-weight:700; }
+  .imgbox.missing span { position:static; background:transparent; color:#94a3b8; line-height:1.4; }
+  .source-note { margin-top:18px; font-size:12px; color:#64748b; }
+  @media(max-width:760px){ .evidence-kpis{grid-template-columns:1fr 1fr} .image-pair{grid-template-columns:1fr} .imgbox{height:240px} }
+</style>
+<div style="margin-top:40px;margin-bottom:10px;font-size:14px;font-weight:700;color:#2457d6;text-transform:uppercase;letter-spacing:.08em;">Outlet Execution Evidence</div><section class="evidence-section">
+<h2>Outlet-level image evidence cards</h2>
+<div class="sub">Bottom annex added from the Google Sheet. Each card shows outlet type, poster availability, Jack &amp; Jelly availability, variants, and available image proof.</div>
+<div class="evidence-kpis">
+<div class="evidence-kpi"><div class="num">38</div><div class="lbl">Image records captured</div></div>
+<div class="evidence-kpi"><div class="num">22</div><div class="lbl">Rows with J&amp;J available</div></div>
+<div class="evidence-kpi"><div class="num">26</div><div class="lbl">Rows with poster marked yes</div></div>
+<div class="evidence-kpi"><div class="num">9</div><div class="lbl">Rows with both poster and product image</div></div>
+</div>
+<div class="evidence-grid">
+<article class="evidence-card" data-outlet="Supermarket" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 2</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1mKWA0ioToZ63mOa3IEPZptnYczCz7MZ-/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1mKWA0ioToZ63mOa3IEPZptnYczCz7MZ-&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Bakery" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 3</span><h3>Bakery</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1kLs2pCueaUkBFD-SCMnhKqGswn5eMyaa/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1kLs2pCueaUkBFD-SCMnhKqGswn5eMyaa&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 4</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1OFzrGaYRAwBSii3_si0dR2MfpPUhZrMa/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1OFzrGaYRAwBSii3_si0dR2MfpPUhZrMa&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Tea Shop" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 5</span><h3>Tea Shop</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1pMvu-vVDvXbJMbSOyqtvZYibpEWwQBEv/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1pMvu-vVDvXbJMbSOyqtvZYibpEWwQBEv&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 6</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1oqwO_0NThR_pKj2COHCY09T9fHO5cc7V/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1oqwO_0NThR_pKj2COHCY09T9fHO5cc7V&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 7</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1VTFDyZhnEiHa_mRaN2K2Nhz-AQJtIWn1/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1VTFDyZhnEiHa_mRaN2K2Nhz-AQJtIWn1&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 8</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1YURjZ9cVi6USoFtzJjaktgYbKxJ72_4-/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1YURjZ9cVi6USoFtzJjaktgYbKxJ72_4-&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 9</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1kdjXipii0-TNwEfAEVnLt_VlptD3EZCP/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1kdjXipii0-TNwEfAEVnLt_VlptD3EZCP&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Tea Shop" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 10</span><h3>Tea Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1fMckQT7EF07UKv_bPFs6hBxQXNLtsrz0/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1fMckQT7EF07UKv_bPFs6hBxQXNLtsrz0&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Tea Shop" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 11</span><h3>Tea Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1SncuLMwpF8YHezLwTMv1BysmZYc_Nu-m/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1SncuLMwpF8YHezLwTMv1BysmZYc_Nu-m&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1W85c4tRUam4Ursqd-D7x9wBuvsyEh1dM/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1W85c4tRUam4Ursqd-D7x9wBuvsyEh1dM&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 12</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1R7NYii3zDEY_zNoKJM426wb-BM8bDq0i/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1R7NYii3zDEY_zNoKJM426wb-BM8bDq0i&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1bMS_UsIyzLc7mA-aL6dpGHtx1vFtgCCp/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1bMS_UsIyzLc7mA-aL6dpGHtx1vFtgCCp&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Tea Shop" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 13</span><h3>Tea Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1zDidZLC7EF-Awq9fH01zGeg1Ozk7kFCU/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1zDidZLC7EF-Awq9fH01zGeg1Ozk7kFCU&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1PdvQ8e2R2Ohn_Zzpgxe7igONS-UDMhjM/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1PdvQ8e2R2Ohn_Zzpgxe7igONS-UDMhjM&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 14</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1FuoyLYyDtPcG2OudjTgK_vm8taUbCv7E/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1FuoyLYyDtPcG2OudjTgK_vm8taUbCv7E&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1_rhVbyK9XQe3YWSEAlRGDQ64kLFVFuAu/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1_rhVbyK9XQe3YWSEAlRGDQ64kLFVFuAu&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Juice/Cold Drink Shop" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 15</span><h3>Juice/Cold Drink Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1OIMVldzEgkVdSNh08dtvn-qRlmyfRFjG/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1OIMVldzEgkVdSNh08dtvn-qRlmyfRFjG&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 16</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/17sPIBcUh-nBfELKbwChCVuGA1kvl6V1H/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=17sPIBcUh-nBfELKbwChCVuGA1kvl6V1H&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 17</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1kDVMHJYAGSdMphuFKpkIyCudN0cqPRbq/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1kDVMHJYAGSdMphuFKpkIyCudN0cqPRbq&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 18</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/12NLSF4HK3co4ET_SfBsn0yCxpdSQLQ4-/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=12NLSF4HK3co4ET_SfBsn0yCxpdSQLQ4-&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 19</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1UDsJ3-HVt_r_n-7NjYGYNdWYo12T7wS1/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1UDsJ3-HVt_r_n-7NjYGYNdWYo12T7wS1&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Bakery" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 20</span><h3>Bakery</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/18TNIyC5p7GMFJa6rghzyznLYbEl3k0b7/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=18TNIyC5p7GMFJa6rghzyznLYbEl3k0b7&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Tea Shop" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 21</span><h3>Tea Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1j3lLoBhHJ0GsKTlrYx9pLAM8nkKNL-OS/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1j3lLoBhHJ0GsKTlrYx9pLAM8nkKNL-OS&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Juice/Cold Drink Shop" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 22</span><h3>Juice/Cold Drink Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1u--2qSZixuqBM0KM4NJBAup2inpReoGf/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1u--2qSZixuqBM0KM4NJBAup2inpReoGf&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 23</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1O7232VepI2W1ntt6i09uLaGVBJvIw3F_/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1O7232VepI2W1ntt6i09uLaGVBJvIw3F_&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Juice/Cold Drink Shop" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 24</span><h3>Juice/Cold Drink Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1Hah-V6BgnwIz4c8n0U693Fw9u3gICzrz/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1Hah-V6BgnwIz4c8n0U693Fw9u3gICzrz&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 25</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1nMkQBJJ7GU4Wz4XLb9r4S-GoBWKXrjOx/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1nMkQBJJ7GU4Wz4XLb9r4S-GoBWKXrjOx&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 26</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1cSefWGbNo5Xzk-OwYAfYXDlZUyWvRsyN/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1cSefWGbNo5Xzk-OwYAfYXDlZUyWvRsyN&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1tpoDVemkXVe8Z9PBE6V0TzhvwMWKMGp5/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1tpoDVemkXVe8Z9PBE6V0TzhvwMWKMGp5&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 27</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1SImwvJFn8VSXVKYu7HwY0r3IJpMXSZuz/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1SImwvJFn8VSXVKYu7HwY0r3IJpMXSZuz&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1eMEhgT4MNhWtjA765nOclXqPSHD_zMT2/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1eMEhgT4MNhWtjA765nOclXqPSHD_zMT2&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 28</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1VBTq-1ZeIzQZi1p4mdav_X8vJVJOuEU2/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1VBTq-1ZeIzQZi1p4mdav_X8vJVJOuEU2&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Juice/Cold Drink Shop" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 29</span><h3>Juice/Cold Drink Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1U56jpRgm18zwjb-cJjMAMfX15NePxtKL/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1U56jpRgm18zwjb-cJjMAMfX15NePxtKL&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Bakery" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 30</span><h3>Bakery</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1VUUbg9_mLyd4ikt9lqcNMYGfteBOcx-b/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1VUUbg9_mLyd4ikt9lqcNMYGfteBOcx-b&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 31</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1v8iAlxWKzFGa0NGMC6N5Jumd2RniO3gL/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1v8iAlxWKzFGa0NGMC6N5Jumd2RniO3gL&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Tea Shop" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 32</span><h3>Tea Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1Gro59KFkQyvMF3hQl9l0NOmJBtR_h6xB/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1Gro59KFkQyvMF3hQl9l0NOmJBtR_h6xB&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1T5hNzCXBp067f45-_ttjGuxCGghF5ROZ/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1T5hNzCXBp067f45-_ttjGuxCGghF5ROZ&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 33</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1aRdQoGKpgkJyqL_-HiaZWEIbaix2NBKN/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1aRdQoGKpgkJyqL_-HiaZWEIbaix2NBKN&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Tea Shop" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 34</span><h3>Tea Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1PznPDR3dY8FMBZIUfjFB_ABSkUyokkDF/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1PznPDR3dY8FMBZIUfjFB_ABSkUyokkDF&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/1Y2EBsdraavVfHwCX_anG9MBbiER-ZG76/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1Y2EBsdraavVfHwCX_anG9MBbiER-ZG76&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Kirana" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 35</span><h3>Kirana</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1vO0Ov7PhAyD1gCTGLcbsQkzPpfi4DXB6/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1vO0Ov7PhAyD1gCTGLcbsQkzPpfi4DXB6&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 36</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1PLG0k811-Vuw4r5t0qgfGBSSPTxel2HH/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1PLG0k811-Vuw4r5t0qgfGBSSPTxel2HH&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="Yes" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 37</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Litchi, Strawberry</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/115tSp8jn2uCCfRbhqrs_4v5zDDh2S-_l/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=115tSp8jn2uCCfRbhqrs_4v5zDDh2S-_l&amp;sz=w900"/><span>Poster photo</span></a>
+<a class="imgbox" href="https://drive.google.com/file/d/18CXQ3zdrvCBwvmHbkhwDAjKA6OMTqfMH/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=18CXQ3zdrvCBwvmHbkhwDAjKA6OMTqfMH&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Juice/Cold Drink Shop" data-poster="Yes" data-product="No">
+<div class="card-head">
+<div><span class="rowid">Row 38</span><h3>Juice/Cold Drink Shop</h3></div>
+<div class="badges"><span class="badge good">Poster: Yes</span><span class="badge bad">J&amp;J: No</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> -</div>
+<div class="image-pair">
+<a class="imgbox" href="https://drive.google.com/file/d/1L832JdrEHWOsOnks6_AdSJzXKLaSngIH/view" target="_blank"><img alt="Poster photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1L832JdrEHWOsOnks6_AdSJzXKLaSngIH&amp;sz=w900"/><span>Poster photo</span></a>
+<div class="imgbox missing"><span>Product photo<br/>Image not available</span></div>
+</div>
+</article>
+<article class="evidence-card" data-outlet="Supermarket" data-poster="No" data-product="Yes">
+<div class="card-head">
+<div><span class="rowid">Row 39</span><h3>Supermarket</h3></div>
+<div class="badges"><span class="badge bad">Poster: No</span><span class="badge good">J&amp;J: Yes</span></div>
+</div>
+<div class="variant-line"><b>Variants:</b> Grape, Litchi, Strawberry</div>
+<div class="image-pair">
+<div class="imgbox missing"><span>Poster photo<br/>Image not available</span></div>
+<a class="imgbox" href="https://drive.google.com/file/d/1pGLk5wM8ZDAtBK9VDO_YRLZNHlBD-Lnh/view" target="_blank"><img alt="Product photo" loading="lazy" src="https://drive.google.com/thumbnail?id=1pGLk5wM8ZDAtBK9VDO_YRLZNHlBD-Lnh&amp;sz=w900"/><span>Product photo</span></a>
+</div>
+</article>
+</div>
+<div class="source-note"></div>
+</section>
+</body>
+</html>
